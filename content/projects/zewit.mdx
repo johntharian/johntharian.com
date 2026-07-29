@@ -1,0 +1,78 @@
+---
+title: "ZeW-IT — Zero Waste Integrated Technology"
+date: "2021-01-29"
+description: "An IoT waste bin that segregates six waste types at 98% accuracy, composts organics on site, and pays users back in reward points."
+tags: ["iot", "computer-vision", "sustainability", "arduino", "mobile"]
+repo: "https://github.com/adithyaanilkumar/ZeW-IT"
+---
+
+## Overview
+
+ZeW-IT is an automated waste segregation and management system. A smart bin
+classifies what you throw away, sorts it into one of six compartments, composts
+the organic fraction on site, and credits you reward points for doing it
+correctly.
+
+## The problem
+
+- No commercial-grade automatic segregation exists at the bin
+- Collection routes are run blind, not by fill level
+- The public has no reason to sort waste properly
+- Organic waste isn't recycled where it's produced
+- Nothing rewards correct disposal
+
+## The system
+
+- **Smart bins** — automated segregation across 6 waste types
+- **Vision-based classification** — 98% accuracy
+- **Waste-to-reward** — disposal converts into redeemable points
+- **On-site processing** — composting, with seed pellets as the output
+- **Smart collection** — live bin monitoring and route optimization
+- **Mobile apps** — separate user and driver applications
+
+## Architecture
+
+### Hardware
+
+**Detection** — camera for image recognition, plus ultrasonic, capacitive and
+inductive sensors, and an RFID reader to identify the user for point crediting.
+
+**Segregation** — hexagonal modular compartments on a stepper-driven rotation
+system.
+
+**Processing** — biowaste composting chamber, seed pellet compression module,
+solar power with grid fallback.
+
+### Software
+
+- **Model** — Deep Multiple Instance Learning over 3D ResNets
+- **Backend** — C# and Python
+- **Mobile** — PhoneGap
+- **Cloud** — real-time monitoring and analytics
+
+## Classification
+
+Camera data alone is unreliable for waste — a crushed can and a plastic bottle
+can look near-identical under a bin's lighting. Combining computer vision with
+the capacitive and inductive sensor readings is what gets classification to 98%;
+the sensors resolve material where vision can only guess. The model continues
+learning from user corrections.
+
+## Applications
+
+Two apps, two very different jobs. The **user app** tracks disposals, manages
+reward points, locates and navigates to bins, and reports problems. The
+**driver app** optimizes collection routes against live bin status and keeps
+collection history.
+
+## Energy
+
+Solar-powered with battery storage and grid connectivity for excess — the bins
+are meant to be sited in public space without a power run.
+
+## Impact
+
+Less landfill through better segregation at the source, recycling and composting
+where the waste is generated, a lower collection carbon footprint from
+fill-level-driven routing, and a participation incentive that doesn't depend on
+goodwill.

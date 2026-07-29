@@ -1,0 +1,87 @@
+---
+title: "Speech Emotion Recognition on TinyML"
+date: "2022-10-13"
+description: "Eight-class emotion classification from speech, compressed to run on microcontrollers. Published in IEEE Xplore."
+tags: ["tinyml", "machine-learning", "tensorflow", "audio", "edge-computing", "python"]
+repo: "https://github.com/johntharian/Automatic-Emotion-Recognition-using-TinyML"
+---
+
+## Overview
+
+AERSUT classifies speech into eight emotional states — surprise, neutral,
+disgust, fear, sad, calm, happy, anger — and does it inside the memory budget of
+a microcontroller. The interesting constraint was never accuracy on its own; it
+was accuracy that survives quantization.
+
+The work was published in IEEE Xplore.
+
+## Feature extraction
+
+**Mel spectrograms** give a 2D representation of how the signal changes across
+time and frequency, which is what the convolutional stack consumes.
+
+**MFCCs** — 13 coefficients per frame, mel-scaled so the frequency resolution
+roughly matches human perception, then DCT'd to decorrelate the filter bank
+energies.
+
+**Zero crossing rate** measures noisiness and periodicity; **RMS energy**
+captures signal power over time. Both are nearly free to compute and both carry
+real emotional signal.
+
+## Models
+
+### CNN
+
+Input is MFCC features at 13 coefficients × 130 frames, through several Conv1D
+blocks with batch norm and ReLU, into a dense head with dropout.
+
+### CNN-LSTM
+
+The same convolutional front-end for feature extraction, with an LSTM behind it
+to model temporal structure. Trained 120 epochs at a learning rate of 1e-5.
+
+| Model    | Training accuracy | Test accuracy |
+| -------- | ----------------- | ------------- |
+| CNN      | 99%               | 67%           |
+| CNN-LSTM | 96%               | 72%           |
+
+The CNN memorized. The CNN-LSTM generalized — a 32-point train/test gap versus
+24 — which is the whole argument for the recurrent layer here.
+
+## Augmentation
+
+Gaussian noise injection, ±20% time stretching, ±3 semitone pitch shifting, and
+random time shifts. With the class imbalance in the source data, this mattered
+more than any architecture change.
+
+## Deployment
+
+Converted through TensorFlow Lite with quantization and pruning, targeting
+real-time inference on resource-constrained hardware with a minimal memory
+footprint.
+
+## Data
+
+**RAVDESS** — 1,440 speech samples, 8 emotional states, 24 professional actors.
+
+**CREMA-D** — 7,442 clips, 91 actors across diverse demographics, 6 emotional
+states.
+
+Combining them widened demographic coverage at the cost of label inconsistency
+between the two sets.
+
+## What was hard
+
+**Model size exceeded the device budget.** Solved with quantization and pruning
+rather than by shrinking the architecture, which cost less accuracy.
+
+**Sparse classes.** Handled with augmentation plus class weighting.
+
+**Real-time inference on edge hardware.** Required restructuring the model
+around what TensorFlow Lite delegates can actually accelerate.
+
+## What I'd do next
+
+Push to lower-power microcontrollers, widen the emotion taxonomy beyond eight
+coarse buckets, and add continuous learning so the model adapts to a speaker
+over time.

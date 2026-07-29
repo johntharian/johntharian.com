@@ -1,0 +1,137 @@
+---
+title: "Rendering a Face in ASCII, 30 Times a Second"
+date: "2026-07-26"
+description: "The hero on this site is a photograph of me redrawn as text every frame. Notes on luminance ramps, cover-fit sampling, and the one optimization that made it cheap."
+tags: ["canvas", "graphics", "typescript", "web"]
+---
+
+The first thing you see on this site is a photograph of my face that has been
+converted into text. It isn't a video, and it isn't a pre-rendered image — every
+frame is recomputed in a canvas, and the glyphs move when your cursor gets near
+them.
+
+Here's how it works, and what turned out to be the expensive part.
+
+## The pipeline
+
+Five steps, none of them individually clever:
+
+1. Load the source image into an offscreen canvas at reduced resolution
+2. Read the pixels back with `getImageData`
+3. Convert each pixel to luminance
+4. Map luminance to a character from a density ramp
+5. Draw those characters into a visible canvas on a grid
+
+Step three is where the first real decision lives. The naive version averages
+the channels:
+
+```ts
+const lum = (r + g + b) / 3;
+```
+
+That's wrong in a way you can see. Human vision is far more sensitive to green
+than to blue, so averaging makes green regions read as darker than they appear
+and blue regions as lighter. Rec. 709 luma weights the channels to match:
+
+```ts
+const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+```
+
+Green carries roughly seventy percent of the perceived brightness. Blue carries
+seven.
+
+## Contrast is not optional
+
+The second problem showed up immediately with my actual photograph: it's a dark
+image, and its luminance values clustered between about 0.1 and 0.5. Mapped
+directly onto a ten-character ramp, that meant the entire portrait rendered
+using four glyphs. It looked like mud.
+
+The fix is to stretch the histogram — find the actual min and max, then
+normalize:
+
+```ts
+const range = Math.max(0.0001, max - min);
+for (let i = 0; i < lum.length; i++) {
+  lum[i] = (lum[i] - min) / range;
+}
+```
+
+One pass, and suddenly the full ramp is in play. This is the single highest-value
+line in the whole component.
+
+## The ramp is the aesthetic
+
+Everything above is mechanical. The character ramp is not — it's the entire
+visual identity of the thing, and it's one string:
+
+```
+" .:-=+*#%@"        soft, photographic — reads as a drawing
+" .'`^\",:;Il!i><~"  dense, technical — reads as a scan
+" ░▒▓█"             blocky — reads as a low-res image
+```
+
+Sparse ramps give you shape. Dense ramps give you texture. I went with a
+ten-character ramp in the middle, because at hero scale I want the face to be
+legible at a glance and only resolve into texture when you look closer.
+
+## The optimization that mattered
+
+At the resolution I'm running, the grid is roughly 200 columns by 60 rows.
+That's 12,000 `fillText` calls per frame. On its own, fine. But I wanted each
+glyph's opacity to track its luminance, which naively means setting `globalAlpha`
+before every single one — and canvas state changes are much more expensive than
+the draws themselves.
+
+The trick is that neighbouring cells in a photograph are almost always similar.
+So: quantize alpha into twelve buckets, and only touch the canvas state when the
+bucket actually changes as you scan across a row.
+
+```ts
+const bucket = Math.min(11, Math.floor(lum * 12));
+if (bucket !== currentBucket) {
+  currentBucket = bucket;
+  ctx.globalAlpha = 0.14 + (bucket / 11) * 0.72;
+}
+ctx.fillText(glyph, x, y);
+```
+
+Thousands of state changes per frame collapse to a few dozen per row. Combined
+with skipping near-black cells entirely — a `continue` when luminance is below
+0.06, which in a dark portrait is a large fraction of the grid — the frame cost
+dropped enough that I could stop worrying about it.
+
+I also cap the loop at 30fps rather than 60. For a field of text characters,
+nobody can tell, and it halves the budget.
+
+## Cleaning up after yourself
+
+One last thing, and it's the reason I didn't use an off-the-shelf component for
+this. A hero animation runs on every single page load of your homepage. If it
+leaks a `requestAnimationFrame` loop, or leaves a `ResizeObserver` connected, or
+— as one popular component I looked at does — runs a `setInterval` at 20Hz
+forever, that cost never goes away.
+
+```ts
+return () => {
+  disposed = true;
+  cancelAnimationFrame(raf);
+  ro.disconnect();
+  window.removeEventListener("pointermove", onPointerMove);
+};
+```
+
+Four lines. The `disposed` flag matters as much as the rest: the image loads
+asynchronously, so the component can unmount before the load resolves, and
+without the guard you'd start a loop against a canvas that no longer exists.
+
+## Degrading properly
+
+Two failure modes get explicit handling. If the image fails to load, the
+component falls back to a procedural noise field rather than rendering nothing —
+the hero never depends on a network request succeeding. And if the visitor has
+`prefers-reduced-motion` set, it draws exactly one frame and never starts the
+loop or attaches a pointer listener at all.
+
+That last one isn't a courtesy. An animated field of moving text is precisely
+the kind of thing that setting exists to turn off.

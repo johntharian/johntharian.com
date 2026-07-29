@@ -1,0 +1,297 @@
+@import "tailwindcss";
+@import "shadcn/tailwind.css";
+
+/*
+ * Terminal-brutalist, dark only.
+ *
+ * shadcn's variable names are kept intact and re-pointed at this palette, so
+ * `shadcn add <x>` still produces something on-brand instead of a light-mode
+ * rounded card. There is no `.dark` class and no theme toggle — one look.
+ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-brand: var(--brand);
+  --color-rule: var(--rule);
+  --color-dim: var(--dim);
+
+  --font-sans: var(--font-mono-stack);
+  --font-mono: var(--font-mono-stack);
+  --font-heading: var(--font-mono-stack);
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Every radius collapses to zero. Hard edges, no exceptions. */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
+}
+
+:root {
+  /* --- site palette --- */
+  --background: #0a0a0a;
+  --foreground: #e8e8e3;
+  --dim: #6f6f6a;
+  --rule: rgba(232, 232, 227, 0.14);
+  --brand: #4ade80;
+
+  --font-mono-stack: var(--font-jetbrains-mono), ui-monospace, "SF Mono",
+    Menlo, monospace;
+
+  /* --- shadcn contract, re-pointed --- */
+  --card: #0a0a0a;
+  --card-foreground: #e8e8e3;
+  --popover: #101010;
+  --popover-foreground: #e8e8e3;
+  --primary: #e8e8e3;
+  --primary-foreground: #0a0a0a;
+  --secondary: #17171a;
+  --secondary-foreground: #e8e8e3;
+  --muted: #17171a;
+  --muted-foreground: #6f6f6a;
+  --accent: #17171a;
+  --accent-foreground: #e8e8e3;
+  --destructive: #f87171;
+  --border: rgba(232, 232, 227, 0.14);
+  --input: rgba(232, 232, 227, 0.14);
+  --ring: #4ade80;
+  --radius: 0px;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply font-mono;
+    /* The hero canvas is fixed-position; never let it bounce the page. */
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "liga" 0, "calt" 0; /* no ligatures — this is a terminal */
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--brand);
+    color: var(--background);
+  }
+
+  /* Focus ring, brutalist: a hard outline, not a glow. */
+  :focus-visible {
+    outline: 1px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+}
+
+@layer components {
+  /*
+   * Ported from the reference hero: a 3px dither grid used as a texture
+   * accent on rules and edges. Two crossed repeating gradients, not an image.
+   */
+  .dither {
+    background-image: repeating-linear-gradient(
+        0deg,
+        transparent 0px,
+        transparent 1px,
+        currentColor 1px,
+        currentColor 2px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 1px,
+        currentColor 1px,
+        currentColor 2px
+      );
+    background-size: 3px 3px;
+  }
+
+  /* Corner brackets — the other salvageable idea from the reference hero. */
+  .bracket {
+    position: relative;
+  }
+  .bracket::before,
+  .bracket::after {
+    content: "";
+    position: absolute;
+    width: 0.5rem;
+    height: 0.5rem;
+    opacity: 0;
+    transition: opacity 150ms ease;
+    pointer-events: none;
+  }
+  .bracket::before {
+    top: -1px;
+    left: -1px;
+    border-top: 1px solid currentColor;
+    border-left: 1px solid currentColor;
+  }
+  .bracket::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom: 1px solid currentColor;
+    border-right: 1px solid currentColor;
+  }
+  .bracket:hover::before,
+  .bracket:hover::after,
+  .bracket:focus-visible::before,
+  .bracket:focus-visible::after {
+    opacity: 1;
+  }
+
+  /* Shared measure for long-form prose. */
+  .measure {
+    max-width: 68ch;
+  }
+}
+
+/* ---------------------------------------------------------------- prose --- */
+/*
+ * Hand-rolled instead of @tailwindcss/typography: the plugin's defaults assume
+ * a serif/sans editorial voice and would need overriding on nearly every
+ * element anyway. This is shorter than the override list would be.
+ */
+.prose {
+  @apply text-[0.9375rem] leading-[1.85] text-foreground/85;
+}
+.prose > * + * {
+  @apply mt-5;
+}
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  @apply mt-12 mb-4 font-bold tracking-tight text-foreground;
+}
+.prose h1 {
+  @apply text-2xl;
+}
+.prose h2 {
+  @apply text-lg border-t border-rule pt-6;
+}
+.prose h3 {
+  @apply text-base;
+}
+.prose h4 {
+  @apply text-sm uppercase tracking-widest text-dim;
+}
+.prose strong {
+  @apply font-bold text-foreground;
+}
+.prose em {
+  @apply italic text-foreground;
+}
+.prose a {
+  @apply text-brand underline decoration-brand/30 underline-offset-4 transition-colors;
+}
+.prose a:hover {
+  @apply decoration-brand;
+}
+.prose ul {
+  @apply list-none space-y-2 pl-0;
+}
+.prose ul > li {
+  @apply relative pl-5;
+}
+.prose ul > li::before {
+  content: "—";
+  @apply absolute left-0 text-dim;
+}
+.prose ol {
+  @apply list-decimal space-y-2 pl-5 marker:text-dim;
+}
+.prose blockquote {
+  @apply border-l border-brand/50 pl-5 text-dim italic;
+}
+.prose hr {
+  @apply my-10 border-0 border-t border-rule;
+}
+.prose img {
+  @apply max-w-full border border-rule;
+}
+/*
+ * These `.prose` rules are unlayered, so they outrank Tailwind's utilities
+ * (which live in a cascade layer) regardless of source order. Figures therefore
+ * need their spacing and frame reset stated here rather than in the component's
+ * className, or `my-10` and the negative margins silently lose.
+ */
+.prose figure {
+  @apply my-10;
+}
+.prose figure img {
+  @apply border-0;
+}
+.prose figure figcaption {
+  @apply mt-2.5;
+}
+.prose table {
+  @apply w-full border-collapse text-sm;
+}
+.prose th,
+.prose td {
+  @apply border border-rule px-3 py-2 text-left;
+}
+.prose th {
+  @apply text-dim font-normal uppercase tracking-wider text-xs;
+}
+.prose code {
+  @apply text-[0.85em] text-brand before:content-['`'] after:content-['`'] before:opacity-40 after:opacity-40;
+}
+.prose pre {
+  @apply overflow-x-auto border border-rule bg-[#0d0d0d] p-4 text-[0.8125rem] leading-relaxed;
+}
+.prose pre code {
+  @apply text-inherit before:content-none after:content-none;
+}
+
+/* rehype-pretty-code line numbering + highlight */
+.prose pre code [data-line] {
+  @apply block px-1;
+}
+.prose pre code [data-highlighted-line] {
+  @apply bg-brand/10 border-l border-brand;
+}
+.prose figure[data-rehype-pretty-code-figure] figcaption {
+  @apply mb-0 border border-b-0 border-rule px-4 py-1.5 text-xs text-dim;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,74 @@
+---
+title: "Semantic Image Search for Google Drive"
+date: "2023-10-11"
+description: "Search thousands of unorganized Drive photos by describing what's in them. CLIP embeddings, FAISS retrieval, Google OAuth."
+tags: ["clip", "computer-vision", "faiss", "fastapi", "react", "mongodb", "google-drive-api"]
+repo: "https://github.com/johntharian/search"
+---
+
+## Overview
+
+A semantic search layer over Google Drive that finds images by content rather
+than filename. You describe what you remember; it returns the photo.
+
+## Why I built it
+
+I had accumulated thousands of images in Drive over years — mostly from high
+school, backed up across a series of phones, never organized. The failure mode
+was specific: I could remember exactly what was in a photo and nothing at all
+about its filename or folder. Scrolling through years of camera roll to find one
+image is not a search strategy.
+
+So I built the thing that matched how I actually remembered them.
+
+## How it works
+
+1. **Authentication** — sign in with Google, scoped to Drive
+2. **Indexing** — the app scans Drive and embeds each image
+3. **Search** — describe the image in natural language
+4. **Results** — nearest neighbours in embedding space, ranked
+
+The core idea is CLIP: images and text land in the same embedding space, so a
+text query can be compared directly against image vectors. FAISS handles the
+similarity search at scale.
+
+```
+┌─────────────────┐     ┌───────────────────┐     ┌──────────────────┐
+│  React          │◄───►│  Node.js /        │◄───►│  MongoDB         │
+│  Frontend       │     │  FastAPI Backend  │     │  (Image Index)   │
+└─────────────────┘     └─────────┬─────────┘     └──────────────────┘
+                                  │
+                                  ▼
+                        ┌──────────────────┐
+                        │ Google Drive API │
+                        │    & OAuth       │
+                        └──────────────────┘
+```
+
+## Stack
+
+- **Frontend** — React, Material-UI, React Router
+- **Backend** — Node.js/Express, with a FastAPI service for the ML path
+- **Database** — MongoDB
+- **Model** — OpenAI CLIP for image-text similarity
+- **Retrieval** — FAISS
+- **Auth** — Google OAuth 2.0
+
+## What was hard
+
+**Indexing at volume.** Embedding thousands of images synchronously blocks the
+user out of their own app. Moved to a background processing queue so indexing
+happens behind the session rather than in front of it.
+
+**Retrieval quality.** Raw CLIP similarity returns plausible-but-wrong matches
+often enough to be annoying. A hybrid approach combining visual and textual
+features tightened the top results considerably.
+
+**Staying current.** New uploads have to enter the index without a full rescan —
+solved with webhooks plus periodic reconciliation.
+
+## What I'd do next
+
+Video content search, shared search spaces for teams, structured filters on top
+of semantic ranking (date range, file type), and support for cloud storage
+beyond Drive.

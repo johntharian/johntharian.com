@@ -1,0 +1,71 @@
+---
+title: "Remote Browser Session Streamer"
+date: "2025-10-03"
+description: "Drive a server-side headless browser from a web client over WebRTC — Go signaling, Playwright control, data-channel input."
+tags: ["webrtc", "golang", "playwright", "real-time", "pion"]
+repo: "https://github.com/johntharian/Remote-Browser-Client-Server-System"
+# TODO(john): the original Loom share link 404s — re-upload the demo and
+# restore this line, or delete it.
+# demo: "https://www.loom.com/share/34e54b17e36742bcac979c58bf6992cf"
+---
+
+## Overview
+
+A real-time streaming system that puts a headless browser on a server and lets
+you interact with it from a normal web page — clicks, typing and navigation go
+out over a WebRTC data channel and are replayed against a Playwright-controlled
+instance.
+
+```
+┌─────────────────┐     ┌───────────────────────┐     ┌────────────────────┐
+│  Web Client     │◄───►│  Go Server            │◄───►│  Playwright        │
+│  (Browser)      │     │  (WebRTC Signaling)   │     │ (Headless Browser) │
+└─────────────────┘     └───────────────────────┘     └────────────────────┘
+```
+
+## Server
+
+Runs the browser instance under Playwright, streams the rendered page to
+connected clients, and applies incoming user actions to that instance.
+
+Go was the right fit here: the concurrency model maps cleanly onto per-session
+goroutines, the standard library covers the HTTP signaling path without a
+framework, and the type system catches a whole class of message-handling bugs at
+compile time.
+
+**Pion** provides the WebRTC implementation — peer connections, NAT traversal
+via STUN, and the data channel carrying control messages.
+
+**Playwright-Go** handles cross-browser automation, headless control, screenshot
+capture for the video path, and JavaScript execution in page context.
+
+## Client
+
+Plain JavaScript and HTML5. Renders incoming frames to a canvas, captures local
+input, and ships it back over the data channel to be executed remotely.
+
+## Design decisions
+
+**WebRTC over WebSockets.** Peer-to-peer, meaningfully lower latency for
+interactive control, better suited to media streaming, and NAT traversal comes
+built in rather than bolted on.
+
+**Screenshot-based streaming.** Frame-by-frame updates via Playwright's
+screenshot API. Simple, and it works — but it's the obvious bottleneck and the
+first thing to replace.
+
+**Graceful shutdown.** Explicit resource cleanup, signal handling for Ctrl+C,
+and degradation that doesn't strand sessions.
+
+**Security and errors.** Input validation on both ends, CORS protection,
+logging throughout, and panic recovery so one bad session doesn't take down the
+server.
+
+## What I'd do next
+
+**CDP integration.** Playwright exposes the Chrome DevTools Protocol, which
+supports proper frame streaming — a real improvement over screenshot polling.
+
+**Auth and session encryption**, plus rate limiting.
+
+**Multi-user sessions** — session sharing and collaborative browsing.

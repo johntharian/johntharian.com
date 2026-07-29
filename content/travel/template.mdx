@@ -1,0 +1,71 @@
+---
+title: "Where you went"
+date: "2026-01-15"
+description: "One sentence that makes someone want to read the rest. Shown in the listing and under the title."
+location: "Spiti Valley, Himachal Pradesh"
+country: "IN"
+tags: ["himalayas", "solo", "motorcycle"]
+cover: "/travel/example/cover.jpg"
+draft: true
+---
+
+{/*
+  ─────────────────────────────────────────────────────────────────────────
+  TEMPLATE + LIVE STYLE REFERENCE.
+
+  `draft: true` means this renders at localhost but never in production, so it
+  doubles as a working demo of every image component. View it at
+  /travel/template while `pnpm dev` is running.
+
+  To write a real post: copy this file, rename it (the filename becomes the
+  URL slug), delete this comment and the `draft` line, and write.
+
+  Images live in `public/travel/<trip>/`, referenced from the site root:
+  `/travel/spiti/kaza-morning.jpg`. Nothing needs importing.
+
+  The placeholders below come from `scripts/make-placeholders.mjs`. Delete
+  `public/travel/example/` once you have real photographs.
+  ─────────────────────────────────────────────────────────────────────────
+*/}
+
+Open where the story actually starts — not at the airport. The strongest travel
+writing drops you into a moment and explains itself afterwards.
+
+## A section heading, if it needs one
+
+Short pieces don't need headings at all. Long ones do.
+
+<Figure
+  src="/travel/example/road.jpg"
+  alt="A road climbing into brown mountains"
+  caption="The last fuel stop before Kaza. 250km of nothing after this."
+/>
+
+A single image, sitting inside the text measure. It renders desaturated and
+comes into full colour when someone hovers it — the photograph waits until it's
+being looked at.
+
+<Figure
+  src="/travel/example/valley.jpg"
+  alt="A wide valley under snow"
+  caption="Losar, 4080m."
+  wide
+/>
+
+Add `wide` and the frame breaks out past the text measure on large screens. Use
+it for landscapes and for the one image in the piece that deserves the room.
+
+<Gallery caption="Kaza, over three days.">
+  <Shot src="/travel/example/a.jpg" alt="Prayer flags" />
+  <Shot src="/travel/example/b.jpg" alt="A monastery wall" />
+</Gallery>
+
+`Gallery` is for a run of photographs that belong together — two across by
+default, or `columns={3}` for a tighter grid. One caption covers the set. Each
+photograph is a `Shot`; pass `aspect="3/2"` for a landscape run.
+
+## What it cost
+
+If the practical details are worth recording — routes, permits, what you'd do
+differently — a closing section is a good home for them. It's also the part
+people email you about.

@@ -1,0 +1,66 @@
+---
+title: "LoRi — LoRa Emergency Communication"
+date: "2020-02-09"
+description: "Infrastructure-independent emergency communication over LoRa, with multi-hop routing, GPS tracking and a live dispatch dashboard."
+tags: ["iot", "lora", "arduino", "node-js", "mongodb", "hardware"]
+repo: "https://github.com/johntharian/lori"
+demo: "https://youtu.be/GhQmxzeg5oc"
+---
+
+## Overview
+
+LoRi is an emergency communication system built on LoRa radio, designed for the
+window after a disaster when the normal network is gone. It gives responders
+long-range messaging, location tracking and a dispatch view without depending on
+any surviving infrastructure.
+
+## The problem
+
+During disasters the communication layer fails exactly when it matters most, and
+every off-the-shelf alternative has a disqualifying constraint:
+
+- **Cellular** — overloaded or physically damaged
+- **Wi-Fi / Bluetooth** — under 100m of range
+- **Satellite phones** — expensive, not widely carried
+- **Walkie-talkies** — short range, line-of-sight
+
+## The approach
+
+- Long-range links over LoRa — up to 15 km in rural conditions
+- Multi-hop routing to extend coverage past line of sight
+- Voice activation for hands-free distress alerts
+- Real-time GPS location attached to every signal
+- A web dashboard for monitoring and dispatch
+
+## Architecture
+
+### Hardware
+
+- **Nodes** — ESP32 / Arduino MKR WAN 1300 with an RFM95/96 LoRa module
+- **Gateway** — an internet-connected LoRa receiver
+- **Sensors** — NEO-6M GPS for location, microphone for voice trigger
+- **Power** — rechargeable pack; node battery life measured in years
+
+### Software
+
+- **Backend** — Node.js and Express, handling ingest and processing
+- **Database** — MongoDB for alerts and location history
+- **Frontend** — real-time dashboard with an interactive map
+- **Firmware** — Arduino-based, running on the LoRa nodes
+
+## The dashboard
+
+Live map of active nodes, emergency alerts pinned by location, per-node status,
+historical data, and an alert management queue — enough to coordinate a response
+from a laptop.
+
+## Where it fits
+
+**Disaster response** — coordinating rescue when the network is down, tracking
+responders in the field, pushing alerts to affected areas.
+
+**Remote areas** — connectivity where there is no cellular coverage at all, plus
+agricultural and environmental monitoring on the same radio layer.
+
+**Event management** — temporary networks for festivals and large gatherings,
+staff coordination in difficult RF environments.
